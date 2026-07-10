@@ -44,6 +44,5 @@ Stage 9:
     Entry: echo "Certbot simulation..."
 Stage 10:
   slack-notify:
-    Image: curlimages/curl
-    Entry: >
-      curl -X POST -H 'Content-type: application/json' --data '{"text":"Deploy Complete"}' https://hooks.slack.com/ || true
+    Image: docker.io/alpine
+    Entry: echo "Deploy Complete (notification simulation)"
