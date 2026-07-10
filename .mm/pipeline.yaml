@@ -48,4 +48,5 @@ Stage 9:
 Stage 10:
   slack-notify:
     Image: curlimages/curl
-    Entry: curl -X POST -H 'Content-type: application/json' --data '{"text":"Deploy Complete"}' https://hooks.slack.com/ || true
+    Entry: >
+      curl -X POST -H 'Content-type: application/json' --data '{"text":"Deploy Complete"}' https://hooks.slack.com/ || true
