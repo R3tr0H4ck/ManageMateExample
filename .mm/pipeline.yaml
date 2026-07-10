@@ -1,0 +1,49 @@
+Stage 1:
+  lint-python:
+    Image: docker.io/python:3.11
+    Entry: flake8 .
+  security-scan:
+    Image: docker.io/aquasec/trivy
+    Entry: trivy fs .
+Stage 2:
+  test-backend:
+    Image: docker.io/python:3.11
+    Entry: pytest ./backend/tests/
+  test-frontend:
+    Image: docker.io/node:18
+    Entry: npm test -- --coverage
+Stage 3:
+  start-ssh-server:
+    Image: docker.io/linuxserver/openssh-server
+    Entry: /init
+Stage 4:
+  run-migrations:
+    Image: docker.io/flyway/flyway
+    Entry: flyway migrate -url=jdbc:postgresql://db/test
+Stage 5:
+  integration-api:
+    Image: docker.io/postman/newman:alpine
+    Entry: newman run ./collections/api.json
+Stage 6:
+  build-backend:
+    Image: docker.io/python:3.11
+    Entry: python setup.py bdist_wheel
+  build-frontend:
+    Image: docker.io/node:18
+    Entry: npm run build
+Stage 7:
+  docker-build-push:
+    Image: gcr.io/kaniko-project/executor
+    Entry: /kaniko/executor --destination=registry.example.com/app:latest
+Stage 8:
+  ansible-playbook:
+    Image: docker.io/willhallonline/ansible
+    Entry: ansible-playbook -i inventory playbook.yml
+Stage 9:
+  cert-generation:
+    Image: docker.io/certbot/certbot
+    Entry: certbot certonly --standalone -d example.com
+Stage 10:
+  slack-notify:
+    Image: curlimages/curl
+    Entry: curl -X POST -H 'Content-type: application/json' --data '{"text":"Deploy Complete"}' https://hooks.slack.com/
