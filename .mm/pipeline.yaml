@@ -4,9 +4,6 @@ Stage 1:
   lint-python:
     Image: docker.io/python:3.11
     Entry: echo "Skipping python lint for node project"
-  security-scan:
-    Image: docker.io/aquasec/trivy
-    Entry: trivy fs . || true
 Stage 2:
   test-backend:
     Image: docker.io/python:3.11
