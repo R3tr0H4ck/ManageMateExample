@@ -10,7 +10,7 @@ Stage 1:
 Stage 2:
   test-backend:
     Image: docker.io/python:3.11
-    Entry: echo "Pytest simulation"
+    Entry: pip install pytest && pytest test_main.py
   test-frontend:
     Image: docker.io/node:18
     Entry: npm test
