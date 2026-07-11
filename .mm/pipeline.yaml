@@ -29,20 +29,28 @@ Stage 6:
     Entry: echo "bdist_wheel simulation"
   build-frontend:
     Image: docker.io/node:18
-    Entry: npm run build
+    Entry: npm run build && printf '{"name":"managemate-example","version":"1.0.0","files":["src/greeting.mjs","src/index.mjs"]}\n' > dist/build-manifest.json
+    Artifacts:
+      - Name: build-manifest
+        Path: dist/build-manifest.json
+        RetentionDays: 14
 Stage 7:
+  test-artifact:
+    Image: docker.io/alpine
+    Entry: grep managemate-example dist/build-manifest.json
+Stage 8:
   docker-build-push:
     Image: docker.io/alpine
     Entry: echo "Kaniko build simulation..."
-Stage 8:
+Stage 9:
   ansible-playbook:
     Image: docker.io/alpine
     Entry: echo "Ansible simulation..."
-Stage 9:
+Stage 10:
   cert-generation:
     Image: docker.io/alpine
     Entry: echo "Certbot simulation..."
-Stage 10:
+Stage 11:
   slack-notify:
     Image: docker.io/alpine
     Entry: echo "Deploy Complete (notification simulation)"
